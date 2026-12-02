@@ -3,14 +3,19 @@ import type { Locale } from "../types";
 import type { ProductSlug } from "../data/products";
 import { fieldGuides } from "../data/fieldGuides";
 
-type Props = { locale: Locale; family?: ProductSlug };
-const { locale, family } = Astro.props;
+type Props = { locale: Locale; family?: ProductSlug; knowledge?: boolean };
+const { locale, family, knowledge = false } = Astro.props;
 const guides =
   locale === "en"
     ? []
     : fieldGuides
         .filter((guide) => !family || guide.family === family)
         .map((guide) => guide[locale]);
+if (knowledge && locale !== "en") {
+  guides.push(locale === "ko"
+    ? { title: "흑착색 후 보관 중 녹이 생길 때 확인할 방청유·건조 조건", path: "/black-oxide-guide/" }
+    : { title: "Chi tiết thép nhuộm đen bị gỉ khi lưu kho: kiểm tra dầu chống gỉ và công đoạn sấy", path: "/vi/black-oxide-va-nhuom-den-kim-loai-mau-den-khong-dong-nghia-chong-gi/" });
+}
 const heading =
   locale === "ko"
     ? "현장 불량별 점검 가이드"
