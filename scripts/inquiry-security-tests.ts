@@ -74,7 +74,10 @@ class MockD1 {
     return statement;
   }
 
-  async batch(statements: MockStatement[]) {
+  async batch(statements: unknown[]) {
+    if (!statements.every((statement): statement is MockStatement => statement instanceof MockStatement)) {
+      throw new Error("unexpected test statement");
+    }
     if (this.failBatch) throw new Error("d1_batch_failed");
     this.batches.push(statements);
     return statements.map(() => ({ success: true }));
@@ -269,6 +272,7 @@ function request(form: FormData, headers: Record<string, string> = {}) {
 
 function env(overrides: Record<string, unknown> = {}) {
   return {
+    INQUIRY_INTAKE_ENABLED: "true",
     TURNSTILE_SECRET_KEY: "secret",
     INQUIRY_DB: new MockD1(),
     INQUIRY_FILES: new MockR2(),
@@ -324,6 +328,17 @@ async function assertStatus(
 }
 
 async function run() {
+  for (const enabled of [undefined, "false"]) {
+    const environment = env({ INQUIRY_INTAKE_ENABLED: enabled });
+    const input = request(baseForm());
+    const response = await onRequestPost({ request: input, env: environment });
+    assert.equal(response.status, 503);
+    assert.equal(input.bodyUsed, false);
+    assert.equal(environment.INQUIRY_DB.batches.length, 0);
+    assert.equal(environment.INQUIRY_FILES.puts.length, 0);
+    assert.equal(environment.INQUIRY_RATE_LIMIT.store.size, 0);
+  }
+
   for (const locale of ["ko", "en", "vi"]) {
     const form = baseForm(locale);
     const restore = mockTurnstile(true);
