@@ -1,3 +1,4 @@
+import { transportSecurity } from "../../src/lib/transportSecurity";
 const BLOG_ORIGIN = "https://blog.plachem.biz";
 const VALID_LOCALES = new Set(["ko", "en", "vi"]);
 
@@ -165,6 +166,7 @@ function updater(posts: LivePost[], locale: string) {
 function javascript(body: string, maxAge = 300) {
   return new Response(body, {
     headers: {
+      ...transportSecurity,
       "content-type": "application/javascript; charset=utf-8",
       "cache-control": `public, max-age=${maxAge}, s-maxage=${maxAge}, stale-while-revalidate=86400`,
       "x-content-type-options": "nosniff",
@@ -189,7 +191,7 @@ export const onRequest = async (context: { request: Request }) => {
   if (context.request.method !== "GET") {
     return new Response("Method Not Allowed", {
       status: 405,
-      headers: { allow: "GET" },
+      headers: { ...transportSecurity, allow: "GET" },
     });
   }
   return handleGet(context);
