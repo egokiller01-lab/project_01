@@ -59,6 +59,7 @@ type RateLimitAdapter = {
 };
 
 type Env = {
+  INQUIRY_INTAKE_ENABLED?: string;
   TURNSTILE_SECRET_KEY?: string;
   INQUIRY_DB?: D1Database;
   INQUIRY_FILES?: R2Bucket;
@@ -747,6 +748,17 @@ async function storeInquiry(
 }
 
 async function handlePost({ request, env }: PagesContext) {
+  if (env.INQUIRY_INTAKE_ENABLED !== "true" || !hasRequiredPreviewResources(env)) {
+    return json(
+      {
+        ok: false,
+        code: "not_configured",
+        message: "Online inquiry intake is not connected yet.",
+      },
+      503,
+    );
+  }
+
   const limited = await parseLimitedFormData(request);
   if (limited.response) return limited.response;
   const form = limited.form;
@@ -759,17 +771,6 @@ async function handlePost({ request, env }: PagesContext) {
     return json(
       { ok: false, code: "validation_failed", fields: validation.errors },
       hasFileError ? 415 : 400,
-    );
-  }
-
-  if (!hasRequiredPreviewResources(env)) {
-    return json(
-      {
-        ok: false,
-        code: "not_configured",
-        message: "Online inquiry intake is not connected yet.",
-      },
-      503,
     );
   }
 

@@ -270,4 +270,13 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://plachem.biz/ko/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://plachem.biz/vi/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://plachem.biz/en/privacy/</loc>
+  </url>
 </urlset>

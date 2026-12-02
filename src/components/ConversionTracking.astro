@@ -61,19 +61,10 @@
     }
   });
 
-  const inquiryForm = document.querySelector("[data-inquiry-form]");
-  if (inquiryForm) {
-    let formStarted = false;
-    inquiryForm.addEventListener("input", () => {
-      if (formStarted) return;
-      formStarted = true;
-      track("inquiry_form_start");
-    });
+  // Clear only the retired inquiry draft, including on the next visit in an existing tab.
+  try {
+    sessionStorage.removeItem("plachem:inquiry-draft-v1");
+  } catch {
+    // Storage may be disabled in the browser.
   }
-
-  window.addEventListener("plachem:inquiry-result", (event) => {
-    const result = (event as CustomEvent<{ result?: string }>).detail?.result;
-    if (result === "success") track("inquiry_submit_success");
-    if (result === "unavailable") track("inquiry_submit_unavailable");
-  });
 </script>

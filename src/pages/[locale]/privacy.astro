@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { privacyCopy } from "../../data/privacy";
+import type { Locale } from "../../types";
+
+const locales: Locale[] = ["ko", "en", "vi"];
+export function getStaticPaths() {
+  return (["ko", "en", "vi"] as const).map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const notice = privacyCopy[locale];
+const alternatePaths = Object.fromEntries(locales.map((language) => [language, `/${language}/privacy/`])) as Record<Locale, string>;
+---
+<BaseLayout locale={locale} title={`${notice.title} | PLACHEM VINA`} description={notice.sections[0].text} alternatePaths={alternatePaths}>
+  <article class="section container notice">
+    <h1>{notice.title}</h1>
+    {notice.sections.map((section) => <section><h2>{section.title}</h2><p>{section.text}</p></section>)}
+    <a href={`/${locale}/contact/#contact-offices`}>{notice.contact}</a>
+  </article>
+</BaseLayout>
+<style>
+  .notice { max-width: 50rem; }
+  .notice section { margin-block: 2rem; }
+  .notice p { line-height: 1.7; }
+</style>
