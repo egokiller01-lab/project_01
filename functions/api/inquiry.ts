@@ -1,3 +1,4 @@
+import { transportSecurity } from "../../src/lib/transportSecurity";
 import {
   INQUIRY_CONSENT_VERSION,
   INQUIRY_LIMITS as limits,
@@ -121,6 +122,7 @@ function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
+      ...transportSecurity,
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
     },
