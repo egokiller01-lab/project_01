@@ -1,0 +1,113 @@
+---
+import SiteSearch from "../../components/SiteSearch.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { localizedPath } from "../../data/navigation";
+import {
+  publicSearchEntries,
+  searchCopy,
+  searchPaths,
+} from "../../data/siteSearch";
+import type { Locale } from "../../types";
+
+export function getStaticPaths() {
+  return (["ko", "en", "vi"] as const).map((locale) => ({
+    params: { locale },
+    props: { locale },
+  }));
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const copy = searchCopy[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={copy.title + " | PLACHEM"}
+  description={copy.description}
+  alternatePaths={searchPaths}
+  noindex
+>
+  <section class="section">
+    <div
+      class="container site-results"
+      data-site-search-results
+      data-count={copy.count}
+      data-none={copy.none}
+      data-prompt={copy.prompt}
+    >
+      <h1>{copy.title}</h1>
+      <p>{copy.description}</p>
+      <SiteSearch locale={locale} />
+      <p
+        class="site-search-status"
+        role="status"
+        aria-atomic="true"
+        data-search-status
+      >
+        {copy.prompt}
+      </p>
+      <div class="site-results-list" data-search-list></div>
+      <p><a href={localizedPath(locale, "knowledge")}>{copy.guide}</a></p>
+      <template data-search-index>
+        {
+          publicSearchEntries(locale).map((entry) => (
+            <article data-search-entry data-terms={entry.terms}>
+              <p class="site-search-category">{entry.category}</p>
+              <h2>
+                <a href={entry.href}>{entry.title}</a>
+              </h2>
+              <p>{entry.summary}</p>
+            </article>
+          ))
+        }
+      </template>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .site-results {
+    max-width: 60rem;
+  }
+
+  .site-search-status {
+    margin-block: var(--space-5) var(--space-3);
+    font-weight: 700;
+  }
+
+  .site-results-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  article {
+    background: white;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+  }
+
+  article :is(h2, p) {
+    margin: 0;
+  }
+
+  article h2 {
+    font-size: clamp(1.125rem, 3vw, 1.4rem);
+    margin-block: var(--space-1);
+  }
+
+  .site-search-category {
+    color: var(--color-body-copy-soft);
+    font-size: 0.9rem;
+  }
+
+  article a {
+    color: var(--color-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .site-results :is(h1, h2, p, a) {
+    overflow-wrap: anywhere;
+  }
+</style>
