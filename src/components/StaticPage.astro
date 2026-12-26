@@ -4,6 +4,7 @@ import CTAPanel from "./CTAPanel.astro";
 import { privacyCopy } from "../data/privacy";
 import FieldGuides from "./FieldGuides.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteSearch from "./SiteSearch.astro";
 import { localizedPath } from "../data/navigation";
 import {
   companyFacts,
@@ -604,6 +605,14 @@ const visualCopy = {
           </div>
         </div>
       </section>
+    )
+  }
+
+  {
+    pageKey === "knowledge" && (
+      <div class="container site-search-entry">
+        <SiteSearch locale={locale} />
+      </div>
     )
   }
 

@@ -115,6 +115,10 @@ button:focus-visible {
   padding-block: var(--space-8);
 }
 
+.site-search-entry {
+  padding-block: var(--space-5);
+}
+
 .section--white {
   background: white;
 }

@@ -4,6 +4,7 @@ import CTAPanel from "./CTAPanel.astro";
 import Hero from "./Hero.astro";
 import FieldGuides from "./FieldGuides.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteSearch from "./SiteSearch.astro";
 import { homeContent } from "../data/home";
 import { products } from "../data/products";
 import type { Locale } from "../types";
@@ -573,6 +574,10 @@ const productVisuals = [
     imageSrc="/assets/hero-surface-solutions-v1.webp"
     imageAlt={ui.heroAlt}
   />
+
+  <div class="container site-search-entry">
+    <SiteSearch locale={locale} />
+  </div>
 
   <section class="section decade-section">
     <div class="container media-split">
